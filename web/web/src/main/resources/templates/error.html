@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Error</title>
+</head>
+<body>
+<section layout:fragment="body" class="py-5">
+    <div class="container px-5 my-5 text-center">
+        <h1 class="display-5 fw-bolder" th:text="${status != null ? status : 'Error'}">Error</h1>
+        <p class="lead text-muted mb-4" th:text="${status == 404 ? 'The page or item you requested could not be found.' : (message != null and !message.isEmpty() ? message : 'Something went wrong while loading this page.')}">
+            Something went wrong while loading this page.
+        </p>
+        <div class="d-flex justify-content-center gap-2">
+            <a th:href="@{/category}" class="btn btn-primary">Browse categories</a>
+            <a th:href="@{/books}" class="btn btn-outline-secondary">Browse books</a>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -13,6 +13,8 @@ public interface CartService {
 
     void removeBookFromCart(int cartId, int bookId);
 
+    void clearCart(int cartId);
+
     Cart getCartById(int cartId);
     double calculateTotalPrice(CartDto cartDto);
 

@@ -33,6 +33,7 @@ public class BookController
         this.userService=userService;
         this.cartService=cartService;
     }
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'ROLE_ADMIN')")
     @GetMapping("/books/{categoryId}/new")
     public String createBookForm(@PathVariable("categoryId") int categoryId, Model model)
     {
@@ -41,6 +42,7 @@ public class BookController
         model.addAttribute("book",book);
         return "books-create";
     }
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'ROLE_ADMIN')")
     @PostMapping("/books/{categoryId}")
     public String createBook(@PathVariable("categoryId") int categoryId,
                              @ModelAttribute("book") BookDto bookDto,
@@ -50,7 +52,6 @@ public class BookController
         return "redirect:/category/" + categoryId;
     }
     @GetMapping("/books")
-    @PreAuthorize("@securityConfig.admin or @securityConfig.user")
     public String bookList(Model model)
     {
         List<BookDto> books = bookService.findAllBooks();
@@ -58,7 +59,6 @@ public class BookController
         model.addAttribute("isAdmin",isAdminUser());
         return "books-list";
     }
-    @PreAuthorize("@securityConfig.admin or @securityConfig.user")
     @GetMapping("/books/{bookId}")
     public String viewBook(@PathVariable("bookId") int bookId, Model model)
     {
@@ -67,7 +67,7 @@ public class BookController
         model.addAttribute("isAdmin",isAdminUser());
         return "books-detail";
     }
-    @PreAuthorize("@securityConfig.admin")
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'ROLE_ADMIN')")
     @GetMapping("/books/{bookId}/edit")
     public String editBook(@PathVariable("bookId") int bookId, Model model)
     {
@@ -75,7 +75,7 @@ public class BookController
         model.addAttribute("book",book);
         return "books-edit";
     }
-    @PreAuthorize("@securityConfig.admin")
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'ROLE_ADMIN')")
     @PostMapping("books/{bookId}/edit")
     public  String updateBook(@PathVariable("bookId") int bookId
             , @Valid @ModelAttribute("book")BookDto book,
@@ -92,27 +92,33 @@ public class BookController
         bookService.updateBook(book);
         return "redirect:/books";
     }
-    @PreAuthorize("@securityConfig.admin")
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'ROLE_ADMIN')")
     @GetMapping("/books/{bookId}/delete")
     public String bookDelete(@PathVariable("bookId") int bookId) {
         bookService.delete(bookId);
         return "redirect:/books";
     }
 
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/books/{bookId}/addToCart")
     public String addToCart(@PathVariable("bookId") int bookId) {
         String currentUserName = getCurrentUserName();
 
         UserEntity currentUser = userService.findByUsername(currentUserName);
         BookDto book = bookService.findByBookId(bookId);
+        if (book.getQuantityAvailable() <= 0) {
+            return "redirect:/books/" + bookId;
+        }
         cartService.addBookToCart(currentUser.getCart().getId(), book.getId());
-        return "redirect:/books" ;
+        return "redirect:/books";
     }
     @GetMapping("/books/search")
     public String searchBooks(@RequestParam(value = "query") String query, Model model)
     {
         List<BookDto> bookDtos = bookService.searchBooks(query);
         model.addAttribute("books", bookDtos);
+        model.addAttribute("query", query);
+        model.addAttribute("isAdmin",isAdminUser());
         return "books-list";
     }
     private String getCurrentUserName() {
@@ -122,6 +128,7 @@ public class BookController
     public boolean isAdminUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication.getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
+                .anyMatch(authority -> authority.getAuthority().equals("ADMIN")
+                        || authority.getAuthority().equals("ROLE_ADMIN"));
     }
 }

@@ -51,6 +51,9 @@ public class CartController {
 
         String currentUserName = getCurrentUserName();
         CartDto currentCart = cartService.getCartByUserName(currentUserName);
+        if (currentCart == null || currentCart.getBooks() == null || currentCart.getBooks().isEmpty()) {
+            return "redirect:/cart";
+        }
         double calculatedTotalPrice = cartService.calculateTotalPrice(currentCart);
 
         session.setAttribute("calculatedTotalPrice", calculatedTotalPrice);

@@ -4,72 +4,60 @@
       layout:decorate="~{layout}">
 
 <head>
-  <title>BookDetail</title>
+  <title th:text="${book.title}">Book Detail</title>
 </head>
-<body class="d-flex flex-column ">
-<section layout:fragment="body">
-  <header class="py-5 bg-light border-bottom mb-4">
-    <div class="container">
-      <div class="text-center my-5">
-        <h1 class="fw-bolder" th:text="${book.title}"></h1>
-        <p class="lead mb-0">Random filler</p>
-      </div>
-    </div>
-  </header>
-  <!-- Page content-->
-  <div class="container">
-    <div class="row">
-      <!-- Blog entries-->
+<body class="d-flex flex-column min-vh-100">
+<section layout:fragment="body" class="py-5">
+  <div class="container px-5">
+    <a th:if="${book.category != null}" th:href="@{/category/{id}(id=${book.category.id})}" class="btn btn-link px-0 mb-3">&larr; Back to <span th:text="${book.category.name}">category</span></a>
+    <a th:unless="${book.category != null}" th:href="@{/books}" class="btn btn-link px-0 mb-3">&larr; Back to books</a>
+    <div class="row g-4">
       <div class="col-lg-8">
-        <!-- Featured blog post-->
-        <div class="card mb-4">
-          <a href="#!"><img class="card-img-top" th:src="${book.photoUrl}" alt="Book Cover"
-                            style="max-width: 200px; max-height: 200px;" /></a>
-          <div class="card-body">
-            <div class="small text-muted">January 1, 2023</div>
-
-            <h3 class="card-title" th:text="${book.title}"></h3>
-            <h5 class="card-text" th:text="${book.author}"></h5>
-            <h5 class="card-text" th:text="${book.price + ' лв'}"></h5>
-            <div th:if="${isAdmin}">
-              <a class="btn btn-danger" th:href="@{/books/{bookId}/delete(bookId=${book.id})}">Delete</a>
-            </div><form th:action="@{/books/{bookId}/addToCart(bookId=${bookId})}" th:object="${book}" method="post">
-              <button type="submit" class="btn btn-primary">addToCart</button>
-            </form>
-          </div>
-        </div>
-      </div>
-      <!-- Side widgets-->
-      <div class="col-lg-4">
-        <!-- Search widget-->
-        <div class="card mb-4">
-          <div class="card-header">Search</div>
-          <div class="card-body">
-            <div class="input-group">
-              <input class="form-control" type="text" placeholder="Enter search term..." aria-label="Enter search term..." aria-describedby="button-search" />
-              <button class="btn btn-primary" id="button-search" type="button">Go!</button>
+        <div class="card shadow-sm mb-4">
+          <div class="row g-0">
+            <div class="col-md-4 d-flex align-items-center justify-content-center bg-light p-3"
+                 th:if="${book.photoUrl != null and !book.photoUrl.isEmpty()}">
+              <img class="img-fluid rounded" th:src="${book.photoUrl}" alt="Book Cover" style="max-height: 280px;" />
             </div>
-          </div>
-        </div>
-        <!-- Categories widget-->
-        <div class="card mb-4">
-          <div class="card-header">Categories</div>
-          <div class="card-body">
-            <div class="row">
-              <div class="col-sm-6">
-                <ul class="list-unstyled mb-0">
-                  <li><a href="#!">Web Design</a></li>
-                  <li><a href="#!">HTML</a></li>
-                  <li><a href="#!">Freebies</a></li>
-                </ul>
+            <div th:class="${book.photoUrl != null and !book.photoUrl.isEmpty()} ? 'col-md-8' : 'col-12'">
+              <div class="card-body p-4">
+                <span class="badge bg-secondary mb-2" th:if="${book.category != null}" th:text="${book.category.name}">Category</span>
+                <h1 class="h2 fw-bolder card-title mb-2" th:text="${book.title}"></h1>
+                <p class="lead text-muted mb-3">by <span th:text="${book.author}"></span></p>
+                <p class="h4 text-primary fw-bold mb-2" th:text="${#numbers.formatDecimal(book.price, 1, 2) + ' лв.'}"></p>
+                <p class="small mb-4" th:classappend="${book.quantityAvailable > 0} ? 'text-success' : 'text-danger'"
+                   th:text="${book.quantityAvailable > 0 ? ('In stock: ' + book.quantityAvailable) : 'Out of stock'}"></p>
+                <div class="d-flex flex-wrap gap-2">
+                  <form th:action="@{/books/{bookId}/addToCart(bookId=${book.id})}" method="post">
+                    <button type="submit" class="btn btn-primary" th:disabled="${book.quantityAvailable <= 0}">
+                      <i class="bi-cart-plus me-1"></i> Add to cart
+                    </button>
+                  </form>
+                  <a th:if="${isAdmin}" class="btn btn-outline-secondary" th:href="@{/books/{bookId}/edit(bookId=${book.id})}">Edit</a>
+                  <a th:if="${isAdmin}" class="btn btn-outline-danger" th:href="@{/books/{bookId}/delete(bookId=${book.id})}"
+                     onclick="return confirm('Delete this book?');">Delete</a>
+                </div>
               </div>
             </div>
           </div>
         </div>
-        <!-- Side widget-->
-        <div class="card mb-4">
-          <div class="card-header">Side Widget</div>
-          <div class="card-body">You can put anything you want inside of these side widgets. They are easy to use, and feature the Bootstrap 5 card component!</div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card shadow-sm mb-4">
+          <div class="card-header fw-semibold">Search Books</div>
+          <div class="card-body">
+            <form th:action="@{/books/search}" method="get" class="input-group">
+              <input name="query" class="form-control" type="search" placeholder="Title or author..." aria-label="Search books" />
+              <button class="btn btn-primary" type="submit">Go</button>
+            </form>
+          </div>
+        </div>
+        <div class="card shadow-sm">
+          <div class="card-header fw-semibold">Quick Links</div>
+          <div class="card-body d-grid gap-2">
+            <a th:href="@{/books}" class="btn btn-outline-primary">Browse all books</a>
+            <a th:href="@{/category}" class="btn btn-outline-secondary">Browse categories</a>
+          </div>
         </div>
       </div>
     </div>

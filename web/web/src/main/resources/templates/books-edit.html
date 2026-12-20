@@ -4,83 +4,49 @@
       layout:decorate="~{layout}">
 
 <head>
-    <title>BookCreate</title>
+    <title>Edit Book</title>
 </head>
-<body class="d-flex flex-column h-100">
+<body class="d-flex flex-column min-vh-100">
 <main class="flex-shrink-0">
     <section layout:fragment="body" class="py-5">
-        <div class="container">
-            <form role="form" method="post" th:action="@{/books/{bookId}/edit(bookId=${bookId})}" th:object="${book}">
-                <input type="hidden" th:field="*{id}">
-                <div class="container">
-                    <div class="form-row">
-                        <div class="form-group col-md6">
-                            <label for="title">Title</label>
-                            <input
-                                    type="text"
-                                    class="form-control"
-                                    id="title"
-                                    name="title"
-                                    th:field="*{title}"
-                                    placeholder="Title">
-                            <p th:if="${#fields.hasErrors('title')}" class="text-danger" th:errors="*{title}" ></p>
+        <div class="container px-5">
+            <div class="mx-auto" style="max-width: 44rem;">
+                <h1 class="h2 mb-3">Edit book</h1>
+                <form role="form" method="post" th:action="@{/books/{bookId}/edit(bookId=${book.id})}" th:object="${book}">
+                    <input type="hidden" th:field="*{id}">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="title" class="form-label">Title</label>
+                            <input type="text" class="form-control" id="title" th:field="*{title}" placeholder="Title" required>
+                            <p th:if="${#fields.hasErrors('title')}" class="text-danger small mt-1" th:errors="*{title}"></p>
                         </div>
-                        <div class="form-group col-md6">
-                            <label for="author">Author</label>
-                            <input
-                                    type="text"
-                                    class="form-control"
-                                    id="author"
-                                    name="author"
-                                    th:field="*{author}"
-                                    placeholder="Author">
-                            <p th:if="${#fields.hasErrors('author')}" class="text-danger" th:errors="*{author}" ></p>
+                        <div class="col-md-6">
+                            <label for="author" class="form-label">Author</label>
+                            <input type="text" class="form-control" id="author" th:field="*{author}" placeholder="Author" required>
+                            <p th:if="${#fields.hasErrors('author')}" class="text-danger small mt-1" th:errors="*{author}"></p>
                         </div>
-                        <div class="form-group col-md6">
-                            <label for="price">Price</label>
-                            <input
-                                    type="text"
-                                    class="form-control"
-                                    id="price"
-                                    name="price"
-                                    th:field="*{price}"
-                                    placeholder="Price">
-                            <p th:if="${#fields.hasErrors('price')}" class="text-danger" th:errors="*{price}" ></p>
+                        <div class="col-md-6">
+                            <label for="price" class="form-label">Price (лв.)</label>
+                            <input type="number" step="0.01" min="0" class="form-control" id="price" th:field="*{price}" placeholder="0.00" required>
+                            <p th:if="${#fields.hasErrors('price')}" class="text-danger small mt-1" th:errors="*{price}"></p>
                         </div>
-                        <div class="form-group col-md6">
-                            <label for="photoUrl">PhotoUrl</label>
-                            <input
-                                    type="text"
-                                    class="form-control"
-                                    id="photoUrl"
-                                    name="photoUrl"
-                                    th:field="*{photoUrl}"
-                                    placeholder="PhotoUrl">
-                            <p th:if="${#fields.hasErrors('photoUrl')}" class="text-danger" th:errors="*{photoUrl}" ></p>
+                        <div class="col-md-6">
+                            <label for="quantityAvailable" class="form-label">Stock quantity</label>
+                            <input type="number" min="0" step="1" class="form-control" id="quantityAvailable" th:field="*{quantityAvailable}" placeholder="0" required>
+                            <p th:if="${#fields.hasErrors('quantityAvailable')}" class="text-danger small mt-1" th:errors="*{quantityAvailable}"></p>
                         </div>
-                        <div class="form-group col-md6">
-                            <label for="quantityAvailable">QuantityAvailable</label>
-                            <input
-                                    type="text"
-                                    class="form-control"
-                                    id="quantityAvailable"
-                                    name="quantityAvailable"
-                                    th:field="*{quantityAvailable}"
-                                    placeholder="quantityAvailable">
-                            <p th:if="${#fields.hasErrors('quantityAvailable')}" class="text-danger" th:errors="*{quantityAvailable}" ></p>
+                        <div class="col-12">
+                            <label for="photoUrl" class="form-label">Cover image URL <span class="text-muted">(optional)</span></label>
+                            <input type="url" class="form-control" id="photoUrl" th:field="*{photoUrl}" placeholder="https://example.com/cover.jpg">
+                            <p th:if="${#fields.hasErrors('photoUrl')}" class="text-danger small mt-1" th:errors="*{photoUrl}"></p>
                         </div>
                     </div>
-                    <div class="form-group mb-3">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="gridCheck">
-                            <label class="form-check-label" for="gridCheck">
-                                Check me out
-                            </label>
-                        </div>
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                        <a th:href="@{/books/{bookId}(bookId=${book.id})}" class="btn btn-outline-secondary">Cancel</a>
                     </div>
-                    <button type="submit" class="btn btn-primary">Edit</button>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     </section>
 </main>

@@ -22,7 +22,11 @@ public class CategoryController {
     public CategoryController(CategoryService categoryService) {
         this.categoryService = categoryService;
     }
-    @PreAuthorize("@securityConfig.admin or @securityConfig.user")
+    @GetMapping("/")
+    public String home() {
+        return "redirect:/category";
+    }
+
     @GetMapping("/category")
     public String listStores(Model model)
     {
@@ -31,7 +35,6 @@ public class CategoryController {
         model.addAttribute("isAdmin",isAdminUser());
         return "category-list";
     }
-    @PreAuthorize("@securityConfig.admin or @securityConfig.user")
     @GetMapping("/category/{categoryId}")
     public String categoryDetail(@PathVariable("categoryId") int categoryId, Model model)
     {
@@ -41,7 +44,7 @@ public class CategoryController {
         return "category-detail";
     }
 
-    @PreAuthorize("@securityConfig.admin")
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'ROLE_ADMIN')")
     @GetMapping("/category/new")
     public String createCategoryForm(Model model)
     {
@@ -49,6 +52,7 @@ public class CategoryController {
         model.addAttribute("category", category);
         return "category-create";
     }
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'ROLE_ADMIN')")
     @PostMapping("/category/new")
     public String saveCategoryForm(@Valid @ModelAttribute("category") CategoryDto categoryDto,
                                    BindingResult result,
@@ -63,7 +67,7 @@ public class CategoryController {
         categoryService.saveCategory(categoryDto);
         return "redirect:/category";
     }
-    @PreAuthorize("@securityConfig.admin")
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'ROLE_ADMIN')")
     @GetMapping("/category/{categoryId}/edit")
     public String editCategory(@PathVariable("categoryId") int categoryId, Model model)
     {
@@ -71,6 +75,7 @@ public class CategoryController {
         model.addAttribute("category", category);
         return "categoryEdit";
     }
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'ROLE_ADMIN')")
     @PostMapping("category/{categoryId}/edit")
     public  String updateCategory(@PathVariable("categoryId") int categoryId
             , @Valid @ModelAttribute("category") CategoryDto category,
@@ -84,7 +89,7 @@ public class CategoryController {
         categoryService.updateCategory(category);
         return "redirect:/category";
     }
-    @PreAuthorize("@securityConfig.admin")
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'ROLE_ADMIN')")
     @GetMapping("/category/{categoryId}/delete")
     public String categoryDelete(@PathVariable("categoryId") int categoryId)
     {
@@ -96,11 +101,14 @@ public class CategoryController {
     {
         List<CategoryDto> categoryDtos = categoryService.searchCategories(query);
         model.addAttribute("categories", categoryDtos);
+        model.addAttribute("query", query);
+        model.addAttribute("isAdmin",isAdminUser());
         return "category-list";
     }
     private boolean isAdminUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication.getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equals("ADMIN"));
+                .anyMatch(authority -> authority.getAuthority().equals("ADMIN")
+                        || authority.getAuthority().equals("ROLE_ADMIN"));
     }
 }

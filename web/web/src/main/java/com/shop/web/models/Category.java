@@ -22,6 +22,7 @@ public class Category {
     private String photoUrl;
     private String name;
     @OneToMany(mappedBy = "category", cascade = CascadeType.ALL)
+    @Builder.Default
     private List<Book> books = new ArrayList<>();
 }
 

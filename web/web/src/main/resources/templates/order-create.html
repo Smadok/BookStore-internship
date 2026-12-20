@@ -1,18 +1,33 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
 <head>
-    <meta charset="UTF-8">
-    <title>Create Order</title>
+    <title>Checkout</title>
 </head>
-<body>
-<h1>Create Order</h1>
-
-<form action="/orders/placeOrder" method="post" th:object="${orderDto}">
-    <label for="address">Address:</label>
-    <input type="text" id="address" name="address" th:field="*{address}" required>
-    <br><br>
-    <button type="submit">Place Order</button>
-</form>
-
+<body class="d-flex flex-column min-vh-100">
+<main class="flex-shrink-0">
+    <section layout:fragment="body" class="py-5">
+        <div class="container px-5">
+            <div class="mx-auto" style="max-width: 36rem;">
+                <h1 class="h2 fw-bolder mb-3">Place your order</h1>
+                <div th:if="${session.calculatedTotalPrice != null}" class="alert alert-light border mb-4">
+                    Order total: <strong th:text="${#numbers.formatDecimal(session.calculatedTotalPrice, 1, 2) + ' лв.'}">0.00 лв.</strong>
+                </div>
+                <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+                <form th:action="@{/orders/placeOrder}" method="post" th:object="${orderDto}">
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Delivery address</label>
+                        <input type="text" class="form-control" id="address" th:field="*{address}" placeholder="Street, city, postal code" required>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Place order</button>
+                        <a th:href="@{/cart}" class="btn btn-outline-secondary">Back to cart</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
 </body>
 </html>

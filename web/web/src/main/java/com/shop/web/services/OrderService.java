@@ -10,9 +10,13 @@ import java.util.List;
 public interface OrderService {
     List<OrderDto> getAllOrders();
 
+    List<OrderDto> getOrdersForUser(String username);
+
     OrderDto getOrderById(int orderId);
+
+    boolean canAccessOrder(int orderId, String username, boolean isAdmin);
 
     OrderDto createOrder(OrderDto orderDto);
 
-    OrderDto createOrderForCurrentUser(String currentUserName,String address);
+    OrderDto createOrderForCurrentUser(String currentUserName, String address);
 }

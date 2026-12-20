@@ -68,6 +68,14 @@ public class CartServiceImpl implements CartService{
     }
 
     @Override
+    public void clearCart(int cartId) {
+        Cart cart = cartRepository.findById(cartId)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid cartId: " + cartId));
+        cart.getBooks().clear();
+        cartRepository.save(cart);
+    }
+
+    @Override
     public Cart getCartById(int cartId) {
         return cartRepository.findById(cartId).get();
     }

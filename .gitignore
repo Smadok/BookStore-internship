@@ -1,0 +1,20 @@
+# IDE metadata
+.idea/
+*.iml
+.vscode/
+
+# Maven build output
+**/target/
+
+# Local H2 database files
+*.mv.db
+*.trace.db
+
+# Local secrets & logs
+application-secret.properties
+.env
+*.log
+
+# OS metadata
+.DS_Store
+Thumbs.db

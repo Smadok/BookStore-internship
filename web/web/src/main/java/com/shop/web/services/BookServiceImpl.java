@@ -6,7 +6,9 @@ import com.shop.web.models.Category;
 import com.shop.web.repository.BookRepository;
 import com.shop.web.repository.CategoryRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -27,7 +29,8 @@ public class BookServiceImpl implements BookService
 
     @Override
     public BookDto createBook(int categoryID, BookDto bookDto) {
-        Category category = categoryRepository.findById(categoryID).get();
+        Category category = categoryRepository.findById(categoryID)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found"));
         Book book = mapToBook(bookDto);
         book.setCategory(category);
         bookRepository.save(book);
@@ -42,7 +45,8 @@ public class BookServiceImpl implements BookService
 
     @Override
     public BookDto findByBookId(int bookId) {
-        Book book = bookRepository.findById(bookId).get();
+        Book book = bookRepository.findById(bookId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Book not found"));
         return mapToBookDto(book);
     }
 

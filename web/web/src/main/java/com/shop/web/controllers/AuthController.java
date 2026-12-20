@@ -41,12 +41,12 @@ public class AuthController {
         UserEntity existingUserEmail= userService.findByEmail(user.getEmail());
         if (existingUserEmail !=null && existingUserEmail.getEmail()!=null && !existingUserEmail.getEmail().isEmpty())
         {
-            result.rejectValue("email","Email/Username already taken");
+            result.rejectValue("email","error.user", "There is already an account with that email.");
         }
         UserEntity existingUsername= userService.findByUsername(user.getUsername());
         if (existingUsername !=null && existingUsername.getUsername()!=null && !existingUsername.getUsername().isEmpty())
         {
-            result.rejectValue("username","Email/Username already taken");
+            result.rejectValue("username","error.user", "That username is already taken.");
         }
         if (result.hasErrors())
         {
@@ -54,7 +54,7 @@ public class AuthController {
             return "register";
         }
         userService.saveUser(user);
-        return "redirect:/category?success";
+        return "redirect:/login?registered=true";
     }
 
 }

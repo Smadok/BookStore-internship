@@ -1,14 +1,38 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
 <head>
-    <meta charset="UTF-8">
-    <title th:text="${'Order Details - ' + order.id}">Order Details</title>
+    <title th:text="${'Order #' + order.id}">Order Details</title>
 </head>
-<body>
-<h2>Order Details</h2>
-<p>Order ID: <span th:text="${order.id}"></span></p>
-<p>Order Date: <span th:text="${order.orderDate}"></span></p>
-<p>Total Price: <span th:text="${order.totalPrice}"></span></p>
-
+<body class="d-flex flex-column min-vh-100">
+<main class="flex-shrink-0">
+    <section layout:fragment="body" class="py-5">
+        <div class="container px-5">
+            <div class="mx-auto" style="max-width: 40rem;">
+                <div th:if="${param.success}" class="alert alert-success" role="status">
+                    Your order has been placed successfully.
+                </div>
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <h1 class="h3 fw-bolder mb-3">Order #<span th:text="${order.id}"></span></h1>
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4 text-muted">Order date</dt>
+                            <dd class="col-sm-8" th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'yyyy-MM-dd HH:mm') : 'N/A'}"></dd>
+                            <dt class="col-sm-4 text-muted">Delivery address</dt>
+                            <dd class="col-sm-8" th:text="${order.address != null and !order.address.isEmpty() ? order.address : 'N/A'}"></dd>
+                            <dt class="col-sm-4 text-muted">Total price</dt>
+                            <dd class="col-sm-8 fw-bold" th:text="${#numbers.formatDecimal(order.totalPrice, 1, 2) + ' лв.'}"></dd>
+                        </dl>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-4">
+                    <a th:href="@{/orders}" class="btn btn-outline-secondary">All orders</a>
+                    <a th:href="@{/books}" class="btn btn-primary">Continue shopping</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
 </body>
 </html>

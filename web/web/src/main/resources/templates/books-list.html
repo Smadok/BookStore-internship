@@ -8,13 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <meta name="description" content="" />
     <meta name="author" content="" />
-    <title>Modern Business - Start Bootstrap Template</title>
-    <!-- Favicon-->
-    <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
-    <!-- Bootstrap icons-->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css" rel="stylesheet" />
-    <!-- Core theme CSS (includes Bootstrap)-->
-    <link href="css/styles.css" rel="stylesheet" />
+    <title>Books</title>
 </head>
 <body class="d-flex flex-column h-100">
 <main class="flex-shrink-0">
@@ -25,7 +19,7 @@
         <div class="container px-5 my-5">
             <div class="text-center mb-5">
                 <h1 class="fw-bolder">Find Books</h1>
-                <p class="lead fw-normal text-muted mb-0">Random</p>
+                <p class="lead fw-normal text-muted mb-0">Search the catalog and find your next read.</p>
             </div>
             <div class="row gx-5">
                 <form th:action="@{/books/search}" class="form-check-inline my-2 my-lg-0 mb-3">
@@ -47,13 +41,13 @@
                     <a th:if="${isAdmin}" th:href="@{/books/{bookId}/edit(bookId=${book.id})}"
                        class="btn btn-primary">Edit</a>
                 </div>
+                <div th:if="${#lists.isEmpty(books)}" class="col-12">
+                    <div class="alert alert-info mb-0" role="status">
+                        No books are available yet. Browse categories to explore the catalog.
+                        <a th:href="@{/category}" class="alert-link">Browse categories</a>
+                    </div>
+                </div>
             </div>
-        </div>
-    </section>
-    <section class="py-5 bg-light">
-        <div class="container px-5 my-5">
-            <h2 class="display-4 fw-bolder mb-4">Let's build something together</h2>
-            <a class="btn btn-lg btn-primary" href="#!">Contact us</a>
         </div>
     </section>
 </main>

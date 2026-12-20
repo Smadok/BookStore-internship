@@ -11,7 +11,7 @@ import java.util.Optional;
 
 public interface CategoryRepository extends JpaRepository<Category,Integer>
 {
- Optional<Category>findByName(String url);
- @Query("SELECT c FROM Category c WHERE c.name LIKE concat('%', :query,'%') ")
- List<Category> searchCategories(@Param("query")String query);
+ Optional<Category> findByName(String name);
+ @Query("SELECT c FROM Category c WHERE LOWER(c.name) LIKE LOWER(concat('%', :query, '%'))")
+ List<Category> searchCategories(@Param("query") String query);
 }

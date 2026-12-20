@@ -26,6 +26,7 @@ public class Cart {
             joinColumns = @JoinColumn(name = "cart_id"),
             inverseJoinColumns = @JoinColumn(name = "book_id")
     )
+    @Builder.Default
     private List<Book> books = new ArrayList<>();
 
 }

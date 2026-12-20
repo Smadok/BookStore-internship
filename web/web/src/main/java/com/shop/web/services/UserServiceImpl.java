@@ -32,7 +32,13 @@ public class UserServiceImpl implements UserService{
         user.setUsername(registrationDto.getUsername());
         user.setEmail(registrationDto.getEmail());
         user.setPassword(passwordEncoder.encode(registrationDto.getPassword()));
-        Role role=roleRepository.findByName("USER");
+        String roleName = userRepository.count() == 0 ? "ADMIN" : "USER";
+        Role role = roleRepository.findByName(roleName);
+        if (role == null) {
+            role = new Role();
+            role.setName(roleName);
+            role = roleRepository.save(role);
+        }
         user.setRoles(Arrays.asList(role));
         Cart cart = new Cart();
         cart.setUser(user);
